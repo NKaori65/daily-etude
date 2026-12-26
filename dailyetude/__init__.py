@@ -1,10 +1,12 @@
 import os
+import secrets
 
 from flask import Flask, render_template
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
 
 from .auth import bp as auth_bp
+from .domain.keys import find_key
 from .models import User, db
 from .views import bp
 
@@ -37,18 +39,28 @@ def bad_request(error):
     ), 400
 
 
+def set_secret_key(app, folder):
+    app.config["SECRET_KEY"] = find_key(
+        os.environ.get("DAILYETUDE_SECRET_KEY"),
+        os.path.join(folder, "secret_key.txt"),
+        secrets.token_hex,
+    )
+
+
 def create_app(test_config=None):
     app = Flask(__name__)
+    os.makedirs(app.instance_path, exist_ok=True)
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///dailyetude.sqlite3"
-    app.config["SECRET_KEY"] = os.environ.get("DAILYETUDE_SECRET_KEY", "dev")
     app.config["ENCRYPTION_KEY"] = os.environ.get(
         "DAILYETUDE_ENCRYPTION_KEY", DEV_ENCRYPTION_KEY
     )
     app.config["WTF_CSRF_TIME_LIMIT"] = None
-    if test_config is not None:
+    if test_config is None:
+        set_secret_key(app, app.instance_path)
+    else:
+        app.config["SECRET_KEY"] = "test"
         app.config.update(test_config)
 
-    os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)

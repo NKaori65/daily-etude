@@ -56,7 +56,7 @@ def test_privacy_page_explains_sharing(app):
 
 def test_welcome_page_links_to_privacy(app):
     html = app.test_client().get("/").get_data(as_text=True)
-    assert 'href="/privacy"' in html
+    assert html.count('href="/privacy"') == 1
 
 
 def test_register_page_says_password_cannot_be_reissued(app):
