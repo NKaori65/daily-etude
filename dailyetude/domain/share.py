@@ -1,8 +1,11 @@
 import secrets
+from urllib.parse import urlencode
 
 from .rules import RULE_NAMES
 
 AUTHOR_MAX = 10
+HASHTAG = "#DailyEtude"
+X_POST_PAGE = "https://x.com/intent/post"
 
 
 def normalize_author(value):
@@ -26,3 +29,17 @@ def info_text(length_mode, char_count, rule):
 
 def new_share_id():
     return secrets.token_urlsafe(16)
+
+
+def post_text(heading, length_mode, rule, url=None):
+    conditions = f"{length_mode}字以内"
+    if rule:
+        conditions += "・縛り：" + RULE_NAMES[rule]
+    lines = [heading + "で書きました", conditions, HASHTAG]
+    if url:
+        lines.append(url)
+    return "\n".join(lines)
+
+
+def x_post_url(text):
+    return X_POST_PAGE + "?" + urlencode({"text": text})

@@ -44,9 +44,11 @@
     <p>この作品はシェアしています。URLを知っている人なら、ログインしなくても画像で見られます。</p>
         <p><input type="text" id="share-url" readonly size="50" value="{{ url_for('main.shared', share_id=work.share_id, _external=True) }}"></p>
     <p>
-        <button type="button" id="copy-url">URLをコピー</button>
+        <a class="button-link" href="{{ x_url }}" target="_blank" rel="noopener">Xに投稿する</a>
+        <button type="button" data-copy="share-url" data-status="copy-status">URLをコピー</button>
         <span id="copy-status" role="status"></span>
     </p>
+    <p>「Xに投稿する」を押すと、文とハッシュタグとURLが入ったXの投稿画面が開きます。投稿する前に書き換えられます。</p>
     <script src="{{ url_for('static', filename='copy.js') }}" defer></script>
         <p>{{ "縦書き" if work.share_vertical else "横書き" }}・罫線{{ "あり" if work.share_ruled else "なし" }}・{{ "ゴシック" if work.share_font == "gothic" else "明朝" }}・書いた人：{{ work.share_author if work.share_author else "載せない" }}</p>
     <form method="post" action="{{ url_for('main.unshare', work_id=work.id) }}" onsubmit="return confirm('シェアをやめますか？このURLでは見られなくなります。');">

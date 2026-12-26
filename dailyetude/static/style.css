@@ -512,3 +512,18 @@ footer {
 footer p {
     margin: 4px 0;
 }
+
+.button-link {
+    display: inline-block;
+    color: #ffffff;
+    background-color: var(--sea);
+    border: 2px solid var(--sea);
+    border-radius: 999px;
+    padding: 6px 20px;
+    line-height: normal;
+    text-decoration: none;
+}
+
+.button-link:hover {
+    opacity: 0.85;
+}

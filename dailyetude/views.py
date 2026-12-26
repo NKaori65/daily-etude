@@ -26,7 +26,9 @@ from .domain.records import (
     average_minutes, current_streak, longest_streak, month_weeks, shift_month,
 )
 from .domain.rules import RULE_NAMES, RULES, allowed_rules, is_allowed
-from .domain.share import heading_text, info_text, new_share_id, normalize_author
+from .domain.share import (
+    heading_text, info_text, new_share_id, normalize_author, post_text, x_post_url,
+)
 from .domain.share_image import DEFAULT_FONT, FONTS, render_pages
 from .domain.timeutil import elapsed_seconds, jst_date, to_jst, until_next_day
 from .domain.topic import draw_one, draw_two, load_genres, load_readings
@@ -369,6 +371,21 @@ def latest_work():
     ).scalars().first()
 
 
+def work_heading(work):
+    return heading_text(work.word1, work.word2, work.daily_date if work.is_daily else None)
+
+
+def work_post_text(work, url=None):
+    return post_text(work_heading(work), work.length_mode, work.rule, url)
+
+
+def work_x_url(work):
+    if work.share_id is None:
+        return None
+    url = url_for("main.shared", share_id=work.share_id, _external=True)
+    return x_post_url(work_post_text(work, url))
+
+
 def render_work_detail(work, error=None, status=200, download_error=None):
     result = judge(work.body, topic_words(work), work.word_mode, work.rule, READINGS)
     segments = split_by_spans(work.body, result.spans)
@@ -381,6 +398,7 @@ def render_work_detail(work, error=None, status=200, download_error=None):
         is_latest=latest is not None and latest.id == work.id,
         error=error,
         download_error=download_error,
+        x_url=work_x_url(work),
     )
     return html, status
 
@@ -430,18 +448,16 @@ def parse_share_options(form):
     return direction == "vertical", ruled == "1", normalize_author(form.get("author")), font
 
 def share_pngs(work, vertical, ruled, author, font):
-    daily = work.daily_date if work.is_daily else None
     return render_pages(
             work.body,
             work.length_mode,
             vertical,
             ruled,
-            heading_text(work.word1, work.word2, daily),
+            work_heading(work),
             info_text(work.length_mode, work.char_count, work.rule),
             author,
             font,
     )
-
 
 @bp.route("/works/<int:work_id>/share", methods=["POST"])
 @login_required
@@ -557,6 +573,7 @@ def download_options(work_id):
         ruled="1" if ruled else "0",
         author=author,
         font=font,
+        post_text=work_post_text(work),
     )
 
 

@@ -11,7 +11,7 @@ FONTS = {
     "gothic": FONT_DIR / "NotoSansJP_Regular.ttf",
     }
 DEFAULT_FONT = "mincho"
-APP_NAME = "Daily Etude"
+APP_NAME = "#DailyEtude"
 MARGIN = 110
 PAPER = (255, 255, 255)
 INK = (40, 40, 40)

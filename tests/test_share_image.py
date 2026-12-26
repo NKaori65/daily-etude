@@ -22,11 +22,11 @@ def test_author_label_without_name():
 
 
 def test_footer_right_one_page():
-    assert footer_right(1, 1) == "Daily Etude"
+    assert footer_right(1, 1) == "#DailyEtude"
 
 
 def test_footer_right_many_pages():
-    assert footer_right(2, 3) == "Daily Etude　2/3"
+    assert footer_right(2, 3) == "#DailyEtude　2/3"
 
 
 def test_render_short_text_is_one_png():

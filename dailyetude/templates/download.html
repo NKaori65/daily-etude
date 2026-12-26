@@ -17,5 +17,14 @@
     </form>
 </figure>
 {% endfor %}
+<section>
+    <h2>投稿用の文</h2>
+    <p><textarea id="post-text" rows="3" readonly>{{ post_text }}</textarea></p>
+    <p>
+        <button type="button" data-copy="post-text" data-status="copy-status">投稿用の文をコピー</button>
+        <span id="copy-status" role="status"></span>
+    </p>
+    <script src="{{ url_for('static', filename='copy.js') }}" defer></script>
+</section>
 <p><a href="{{ url_for('main.work_detail', work_id=work.id) }}">作品のページへ戻る</a></p>
 {% endblock %}
