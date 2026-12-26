@@ -23,7 +23,7 @@ def app():
 @pytest.fixture
 def client(app):
     client = app.test_client()
-    client.post("/register", data={"username": "alice", "password": "password123"})
+    client.post("/register", data={"username": "alice", "password": "midori-2026-kasa"})
     return client
 
 
@@ -64,7 +64,7 @@ def test_encryption_key_comes_from_config():
     app = create_app({**TEST_CONFIG, "ENCRYPTION_KEY": key})
     with app.app_context():
         client = app.test_client()
-        client.post("/register", data={"username": "alice", "password": "password123"})
+        client.post("/register", data={"username": "alice", "password": "midori-2026-kasa"})
         client.post("/draw", data=DRAW_DATA)
         client.post(f"/drafts/{latest(Draft).id}/autosave", data={"body": "鍵の確認"})
         assert TextCipher(key).decrypt(raw_body("drafts")) == "鍵の確認"

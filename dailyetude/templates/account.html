@@ -5,6 +5,22 @@
 <p>ユーザー名：{{ current_user.username }}</p>
 <p><a href="{{ url_for('main.privacy') }}">作品の保存と公開について</a></p>
 <section>
+    <h2>パスワードの変更</h2>
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('auth.account') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="text" name="username" value="{{ current_user.username }}" autocomplete="username" hidden>
+        <p><label>今のパスワード <input type="password" name="current_password" autocomplete="current-password" required></label></p>
+        <p><label>新しいパスワード <input type="password" name="new_password" autocomplete="new-password" required></label></p>
+        <p>12〜128字。英字と数字の両方を入れてください。単語をいくつかつなげると、長くても覚えやすくなります。</p>
+        <p><label>新しいパスワード（確認のためもう一度） <input type="password" name="new_password_again" autocomplete="new-password" required></label></p>
+        <p>変更すると、ほかの端末ではログアウトされます。忘れても再発行できないため、控えてください。</p>
+        <button type="submit">パスワードを変更する</button>
+    </form>
+</section>
+<section>
     <h2>退会</h2>
     <p>退会すると、アカウントと、すべての作品・下書きが完全に消えます。元には戻せません。</p>
     <form method="post" action="{{ url_for('auth.delete_account') }}" onsubmit="return confirm('アカウントと、すべての作品・下書きが完全に消えます。元には戻せません。退会しますか？');">

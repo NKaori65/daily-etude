@@ -1,4 +1,5 @@
 from datetime import UTC, date, datetime
+from hashlib import sha256
 
 from flask import current_app
 from flask_login import UserMixin
@@ -50,6 +51,12 @@ class User(UserMixin, db.Model):
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+
+    def login_mark(self):
+        return sha256(self.password_hash.encode("utf-8")).hexdigest()[:16]
+
+    def get_id(self):
+        return f"{self.id}:{self.login_mark()}"
 
 
 class LoginFailure(db.Model):

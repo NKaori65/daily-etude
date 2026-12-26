@@ -22,11 +22,11 @@ def client(app):
     return app.test_client()
 
 
-def register(client, username="alice", password="password123"):
+def register(client, username="alice", password="midori-2026-kasa"):
     return client.post("/register", data={"username": username, "password": password})
 
 
-def login(client, username="alice", password="password123"):
+def login(client, username="alice", password="midori-2026-kasa"):
     return client.post("/login", data={"username": username, "password": password})
 
 
@@ -41,8 +41,8 @@ def test_register_saves_hashed_password(client):
     assert response.status_code == 302
     user = find_user("alice")
     assert user is not None
-    assert user.password_hash != "password123"
-    assert user.check_password("password123")
+    assert user.password_hash != "midori-2026-kasa"
+    assert user.check_password("midori-2026-kasa")
 
 
 def test_register_lowers_username(client):
@@ -59,7 +59,7 @@ def test_register_with_short_password_is_rejected(client):
 def test_register_with_used_username_is_rejected(client):
     register(client)
     client.post("/logout")
-    response = register(client, password="another123")
+    response = register(client, password="tsukue-2026-hon")
     assert response.status_code == 400
     assert "すでに使われています" in response.get_data(as_text=True)
 
@@ -96,6 +96,6 @@ def test_logout_logs_out(client):
 def test_post_without_csrf_token_is_rejected():
     app = create_app({"TESTING": True, "SQLALCHEMY_DATABASE_URI": "sqlite://"})
     response = app.test_client().post(
-        "/register", data={"username": "alice", "password": "password123"}
+        "/register", data={"username": "alice", "password": "midori-2026-kasa"}
     )
     assert response.status_code == 400

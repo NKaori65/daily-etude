@@ -1,4 +1,6 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import (
+    Blueprint, current_app, flash, redirect, render_template, request, url_for,
+)
 from flask_login import current_user, login_required, login_user, logout_user
 
 from .domain.account import normalize_username, validate_password, validate_username
@@ -6,6 +8,10 @@ from .domain.login_limit import WINDOW_MINUTES, is_locked, window_start
 from .models import Draft, LoginFailure, User, Work, db, utcnow
 
 bp = Blueprint("auth", __name__)
+
+LOCKED_MESSAGE = (
+    f"パスワードの間違いが続いたため、止めています。{WINDOW_MINUTES}分ほど待ってから、もう一度試してください"
+)
 
 
 def find_user(username):
@@ -47,7 +53,7 @@ def register():
         return render_template("register.html", error=None, username="")
     username = normalize_username(request.form.get("username", ""))
     password = request.form.get("password", "")
-    error = validate_username(username) or validate_password(password)
+    error = validate_username(username) or validate_password(password, username)
     if error is None and find_user(username) is not None:
         error = "そのユーザー名はすでに使われています"
     if error is not None:
@@ -67,8 +73,7 @@ def login():
     username = normalize_username(request.form.get("username", ""))
     password = request.form.get("password", "")
     if is_locked(count_failures(username)):
-        error = f"ログインの失敗が続いたため、止めています。{WINDOW_MINUTES}分ほど待ってから、もう一度試してください"
-        return render_template("login.html", error=error, username=username), 429
+        return render_template("login.html", error=LOCKED_MESSAGE, username=username), 429
     user = find_user(username)
     if user is None or not user.check_password(password):
         add_failure(username)
@@ -86,10 +91,34 @@ def logout():
     return redirect(url_for("main.index"))
 
 
-@bp.route("/account")
+def render_account(error=None, status=200):
+    return render_template("account.html", error=error), status
+
+
+@bp.route("/account", methods=["GET", "POST"])
 @login_required
 def account():
-    return render_template("account.html")
+    if request.method == "GET":
+        return render_account()
+    user = find_user(current_user.username)
+    new_password = request.form.get("new_password", "")
+    if is_locked(count_failures(user.username)):
+        return render_account(LOCKED_MESSAGE, 429)
+    if not user.check_password(request.form.get("current_password", "")):
+        add_failure(user.username)
+        return render_account("今のパスワードが違います", 400)
+    if new_password != request.form.get("new_password_again", ""):
+        return render_account("新しいパスワードの、2回の入力が違います", 400)
+    error = validate_password(new_password, user.username)
+    if error is not None:
+        return render_account(error, 400)
+    user.set_password(new_password)
+    db.session.commit()
+    clear_failures(user.username)
+    remember = current_app.config["REMEMBER_COOKIE_NAME"] in request.cookies
+    login_user(user, remember=remember)
+    flash("パスワードを変更しました。ほかの端末でログインしている場合は、ログアウトされます。")
+    return redirect(url_for("auth.account"))
 
 
 @bp.route("/account/delete", methods=["POST"])

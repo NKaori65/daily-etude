@@ -30,7 +30,11 @@ csrf = CSRFProtect()
 
 @login_manager.user_loader
 def load_user(user_id):
-    return db.session.get(User, int(user_id))
+    number, _, mark = user_id.partition(":")
+    user = db.session.get(User, int(number))
+    if user is None or user.login_mark() != mark:
+        return None
+    return user
 
 
 def page_not_found(error):

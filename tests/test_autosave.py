@@ -20,7 +20,7 @@ def app():
 
 def make_client_with_draft(app, username="alice"):
     client = app.test_client()
-    client.post("/register", data={"username": username, "password": "password123"})
+    client.post("/register", data={"username": username, "password": "midori-2026-kasa"})
     client.post("/draw", data=DRAW_DATA)
     return client
 
@@ -69,7 +69,7 @@ def test_autosave_rejects_too_long_text(app):
 def test_autosave_of_other_users_draft_is_404(app):
     make_client_with_draft(app, "alice")
     bob = app.test_client()
-    bob.post("/register", data={"username": "bob", "password": "password123"})
+    bob.post("/register", data={"username": "bob", "password": "midori-2026-kasa"})
     assert autosave(bob, "あいう").status_code == 404
     assert latest_draft().body == ""
 

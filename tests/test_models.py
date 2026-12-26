@@ -15,7 +15,7 @@ def app():
 
 def make_user(username):
     user = User(username=username)
-    user.set_password("password123")
+    user.set_password("midori-2026-kasa")
     db.session.add(user)
     db.session.commit()
     return user

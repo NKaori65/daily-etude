@@ -28,7 +28,7 @@ def app():
 @pytest.fixture
 def client(app):
     client = app.test_client()
-    client.post("/register", data={"username": "alice", "password": "password123"})
+    client.post("/register", data={"username": "alice", "password": "midori-2026-kasa"})
     return client
 
 
@@ -92,5 +92,5 @@ def test_again_with_5_drafts_is_rejected(client):
 def test_again_on_other_users_work_is_404(app, client):
     _, work = complete(client)
     bob = app.test_client()
-    bob.post("/register", data={"username": "bob", "password": "password123"})
+    bob.post("/register", data={"username": "bob", "password": "midori-2026-kasa"})
     assert bob.post(f"/works/{work.id}/again").status_code == 404

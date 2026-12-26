@@ -20,7 +20,7 @@ def app():
 @pytest.fixture
 def client(app):
     client = app.test_client()
-    client.post("/register", data={"username": "alice", "password": "password123"})
+    client.post("/register", data={"username": "alice", "password": "midori-2026-kasa"})
     return client
 
 

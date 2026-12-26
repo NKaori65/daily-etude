@@ -21,7 +21,7 @@ def app():
 
 def make_client(app, username):
     client = app.test_client()
-    client.post("/register", data={"username": username, "password": "password123"})
+    client.post("/register", data={"username": username, "password": "midori-2026-kasa"})
     return client
 
 
