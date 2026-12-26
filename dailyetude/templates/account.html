@@ -25,8 +25,8 @@
 </section>
 <section>
     <h2>退会</h2>
-    <p>退会すると、アカウントと、すべての作品・下書きが完全に消えます。元には戻せません。</p>
-    <form method="post" action="{{ url_for('auth.delete_account') }}" onsubmit="return confirm('アカウントと、すべての作品・下書きが完全に消えます。元には戻せません。退会しますか？');">
+    <p>退会すると、アカウントと、すべての作品・下書きがこのサイトから消えます。元には戻せません。</p>
+    <form method="post" action="{{ url_for('auth.delete_account') }}" onsubmit="return confirm('アカウントと、すべての作品・下書きがこのサイトから消えます。元には戻せません。退会しますか？');">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button type="submit">退会する</button>
     </form>

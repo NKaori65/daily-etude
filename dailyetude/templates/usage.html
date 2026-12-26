@@ -22,4 +22,17 @@
         <li>作品を完成した人：{{ recent_writers }}人</li>
     </ul>
 </section>
+<section>
+    <h2>データベースの控え</h2>
+    {% if error %}
+    <p class="error">{{ error }}</p>
+    {% endif %}
+    <p>サーバーが壊れたときに備えて、データベースの控えをダウンロードします。全員のユーザー名と、暗号のままの本文などが入っています。</p>
+    <p>控えは人に渡さず、30日以内に消してください。</p>
+    <form method="post" action="{{ url_for('admin.backup') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <p><label>パスワード <input type="password" name="password" autocomplete="current-password" required></label></p>
+        <button type="submit">控えをダウンロード</button>
+    </form>
+</section>
 {% endblock %}
