@@ -52,6 +52,14 @@ class User(UserMixin, db.Model):
         return check_password_hash(self.password_hash, password)
 
 
+class LoginFailure(db.Model):
+    __tablename__ = "login_failures"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(index=True)
+    failed_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+
 class DailyTopic(db.Model):
     __tablename__ = "daily_topics"
 

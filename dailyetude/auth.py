@@ -2,7 +2,8 @@ from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from .domain.account import normalize_username, validate_password, validate_username
-from .models import Draft, User, Work, db
+from .domain.login_limit import WINDOW_MINUTES, is_locked, window_start
+from .models import Draft, LoginFailure, User, Work, db, utcnow
 
 bp = Blueprint("auth", __name__)
 
@@ -11,6 +12,31 @@ def find_user(username):
     return db.session.execute(
         db.select(User).filter_by(username=username)
     ).scalar_one_or_none()
+
+
+def count_failures(username):
+    return db.session.execute(
+        db.select(db.func.count())
+        .select_from(LoginFailure)
+        .where(
+            LoginFailure.username == username,
+            LoginFailure.failed_at > window_start(utcnow()),
+        )
+    ).scalar_one()
+
+
+def add_failure(username):
+    db.session.execute(
+        db.delete(LoginFailure).where(LoginFailure.failed_at <= window_start(utcnow()))
+    )
+    if validate_username(username) is None:
+        db.session.add(LoginFailure(username=username))
+    db.session.commit()
+
+
+def clear_failures(username):
+    db.session.execute(db.delete(LoginFailure).where(LoginFailure.username == username))
+    db.session.commit()
 
 
 @bp.route("/register", methods=["GET", "POST"])
@@ -40,10 +66,15 @@ def login():
         return render_template("login.html", error=None, username="")
     username = normalize_username(request.form.get("username", ""))
     password = request.form.get("password", "")
+    if is_locked(count_failures(username)):
+        error = f"ログインの失敗が続いたため、止めています。{WINDOW_MINUTES}分ほど待ってから、もう一度試してください"
+        return render_template("login.html", error=error, username=username), 429
     user = find_user(username)
     if user is None or not user.check_password(password):
+        add_failure(username)
         error = "ユーザー名かパスワードが違います"
         return render_template("login.html", error=error, username=username), 400
+    clear_failures(username)
     login_user(user, remember=request.form.get("remember") == "on")
     return redirect(url_for("main.index"))
 

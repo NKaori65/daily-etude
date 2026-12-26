@@ -12,6 +12,16 @@ from .views import bp
 
 DEV_ENCRYPTION_KEY = "ZGFpbHktZXR1ZGUtZGV2ZWxvcG1lbnQtb25seS1rZXk="
 
+COOKIE_CONFIG = {
+    "SESSION_COOKIE_NAME": "dailyetude_session",
+    "SESSION_COOKIE_SECURE": True,
+    "SESSION_COOKIE_SAMESITE": "Lax",
+    "REMEMBER_COOKIE_NAME": "dailyetude_remember",
+    "REMEMBER_COOKIE_SECURE": True,
+    "REMEMBER_COOKIE_HTTPONLY": True,
+    "REMEMBER_COOKIE_SAMESITE": "Lax",
+}
+
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"
 login_manager.login_message = "ログインしてください"
@@ -39,6 +49,13 @@ def bad_request(error):
     ), 400
 
 
+def add_security_headers(response):
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "SAMEORIGIN"
+    response.headers["Referrer-Policy"] = "same-origin"
+    return response
+
+
 def set_secret_key(app, folder):
     app.config["SECRET_KEY"] = find_key(
         os.environ.get("DAILYETUDE_SECRET_KEY"),
@@ -55,6 +72,7 @@ def create_app(test_config=None):
         "DAILYETUDE_ENCRYPTION_KEY", DEV_ENCRYPTION_KEY
     )
     app.config["WTF_CSRF_TIME_LIMIT"] = None
+    app.config.update(COOKIE_CONFIG)
     if test_config is None:
         set_secret_key(app, app.instance_path)
     else:
@@ -71,5 +89,6 @@ def create_app(test_config=None):
     app.register_blueprint(auth_bp)
     app.register_error_handler(404, page_not_found)
     app.register_error_handler(400, bad_request)
+    app.after_request(add_security_headers)
 
     return app
