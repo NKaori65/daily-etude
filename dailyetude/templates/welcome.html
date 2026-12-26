@@ -1,14 +1,33 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h1>Daily Etude</h1>
-<p>お題の単語を引いて、140字・500字・800字・1000字以内の短文を書く練習アプリです。</p>
-<p>書いた作品は記録に残り、どの端末からでも続きを書けます。</p>
-<p>
+<h1>毎日ひとつ、お題で短文</h1>
+<p>140字から書ける、作文・小説の練習サイトです。</p>
+<section>
+    <ol class="steps">
+        <li>
+            <h3>お題を引く</h3>
+            <p>全員共通のデイリーお題か、約32万通りの組み合わせから引くお題で書けます。文字数や縛りも選べます。</p>
+        </li>
+        <li>
+            <h3>書く</h3>
+            <p>下書きは自動で保存。スマホからでもPCからでも、続きを書けます。タイマー付きで、ワンライにも使えます。</p>
+        </li>
+        <li>
+            <h3>記録する</h3>
+            <p>完成した作品は、一覧に残ります。お題の語や縛りを守れているか、文章の中を自動で判定する機能付きです。</p>
+        </li>
+        <li>
+            <h3>シェアする</h3>
+            <p>画像やURLで渡せます。Xへの投稿もできます。シェアしなければ、ほかの利用者には見えません。</p>
+        </li>
+    </ol>
+</section>
+<p class="entry">
     {% if request.host != "dailyetude.pythonanywhere.com" %}
-    <a href="{{ url_for('auth.register') }}">新規登録</a>
-    ／
+    <a class="button-link" href="{{ url_for('auth.register') }}">新規登録</a>
     {% endif %}
-    <a href="{{ url_for('auth.login') }}">ログイン</a>
+    <a class="button-link sub" href="{{ url_for('auth.login') }}">ログイン</a>
 </p>
+<p class="entry note">登録にメールアドレスは不要です。</p>
 {% endblock %}

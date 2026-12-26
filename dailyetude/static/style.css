@@ -527,3 +527,41 @@ footer p {
 .button-link:hover {
     opacity: 0.85;
 }
+
+.button-link.sub {
+    color: var(--sea);
+    background-color: var(--card);
+}
+
+.entry {
+    text-align: center;
+}
+
+.entry .button-link {
+    margin: 4px;
+    padding: 10px 28px;
+}
+
+.steps {
+    margin: 0;
+    padding-left: 1.6em;
+}
+
+.steps li::marker {
+    font-weight: bold;
+    color: var(--sea);
+}
+
+.steps h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--sea);
+}
+
+.steps p {
+    margin: 4px 0 16px;
+}
+
+.steps li:last-child p {
+    margin-bottom: 0;
+}

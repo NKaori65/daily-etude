@@ -143,6 +143,11 @@ def index():
     return render_index()
 
 
+@bp.route("/guide")
+def guide():
+    return render_template("guide.html")
+
+
 @bp.route("/privacy")
 def privacy():
     return render_template("privacy.html")
