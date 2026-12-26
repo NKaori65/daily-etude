@@ -5,7 +5,9 @@ from flask import Flask, render_template
 from flask_login import LoginManager
 from flask_wtf.csrf import CSRFProtect
 
+from .admin import bp as admin_bp
 from .auth import bp as auth_bp
+from .domain.admin import ADMIN_MARK
 from .domain.keys import find_key
 from .models import User, db
 from .views import bp
@@ -76,6 +78,7 @@ def create_app(test_config=None):
         "DAILYETUDE_ENCRYPTION_KEY", DEV_ENCRYPTION_KEY
     )
     app.config["WTF_CSRF_TIME_LIMIT"] = None
+    app.config["ADMIN_MARK"] = ADMIN_MARK
     app.config.update(COOKIE_CONFIG)
     if test_config is None:
         set_secret_key(app, app.instance_path)
@@ -91,6 +94,7 @@ def create_app(test_config=None):
 
     app.register_blueprint(bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(admin_bp)
     app.register_error_handler(404, page_not_found)
     app.register_error_handler(400, bad_request)
     app.after_request(add_security_headers)

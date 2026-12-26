@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}利用状況｜Daily Etude{% endblock %}
+
+{% block content %}
+<h1>利用状況</h1>
+<p>このページは、管理人だけが開けます。管理人の分は数えていません。</p>
+<section>
+    <h2>これまで</h2>
+    <ul>
+        <li>登録した人：{{ users }}人</li>
+        <li>作品を完成した人：{{ writers }}人</li>
+        <li>完成した作品：{{ works }}作品</li>
+        <li>最後に作品が完成した日：{% if last_saved_at %}{{ last_saved_at | jstdate }}{% else %}まだありません{% endif %}</li>
+    </ul>
+    <p class="note">退会した人と、削除された作品は含みません。</p>
+</section>
+<section>
+    <h2>直近{{ recent_days }}日</h2>
+    <ul>
+        <li>新しく登録した人：{{ new_users }}人</li>
+        <li>作品を完成した人：{{ recent_writers }}人</li>
+    </ul>
+</section>
+{% endblock %}

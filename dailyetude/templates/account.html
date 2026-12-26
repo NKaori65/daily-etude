@@ -4,6 +4,9 @@
 <h1>アカウント</h1>
 <p>ユーザー名：{{ current_user.username }}</p>
 <p><a href="{{ url_for('main.privacy') }}">作品の保存と公開について</a></p>
+{% if is_admin() %}
+<p><a href="{{ url_for('admin.usage') }}">利用状況（管理人だけ）</a></p>
+{% endif %}
 <section>
     <h2>パスワードの変更</h2>
     {% if error %}
